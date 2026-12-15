@@ -2,12 +2,20 @@ require('core-js/stable');
 
 const availableQuirks = {
   // DILE_VT
-  QUIRK_DILE_VT_CREATE_EX: '0x1',
-  QUIRK_DILE_VT_NO_FREEZE_CAPTURE: '0x2',
-  QUIRK_DILE_VT_DUMP_LOCATION_2: '0x4',
+  QUIRK_DILE_VT_CREATE_EX: 0x1,
+  QUIRK_DILE_VT_NO_FREEZE_CAPTURE: 0x2,
+  // DILE_VT and vtCapture
+  QUIRK_ALTERNATIVE_DUMP_LOCATION: 0x4,
   // vtCapture
-  QUIRK_VTCAPTURE_FORCE_CAPTURE: '0x100',
+  QUIRK_ALTERNATIVE_DUMP_LOCATION_2: 0x8,
+  QUIRK_ALTERNATIVE_DUMP_LOCATION_3: 0x10,
+  QUIRK_ALTERNATIVE_DUMP_LOCATION_4: 0x20,
+  QUIRK_ALTERNATIVE_DUMP_LOCATION_5: 0x40,
+  QUIRK_VTCAPTURE_FORCE_CAPTURE: 0x100,
 };
+
+const knownQuirksMask = Object.values(availableQuirks).reduce((mask, flag) => mask | flag, 0);
+let unlistedQuirks = 0;
 
 let isRoot = false;
 let rootingInProgress = false;
@@ -170,59 +178,32 @@ function getSettings() {
           document.getElementById('selectSettingsVideoBackend').value = result.novideo === true ? 'disabled' : result.backend || 'auto';
           document.getElementById('selectSettingsGraphicalBackend').value = result.nogui === true ? 'disabled' : result.uibackend || 'auto';
 
-          document.getElementById('checkSettingsLocalSocket').checked = result['unix-socket'];
-          socketCheckChanged(document.getElementById('checkSettingsLocalSocket'));
+          const localSocket = document.getElementById('checkSettingsLocalSocket');
+          localSocket.checked = result['unix-socket'];
+          socketCheckChanged(localSocket);
 
-          if (result.address.includes('/')) {
-            switch (result.address) {
-              case '/tmp/hyperhdr-domain':
-                document.getElementById('selectSettingsSocket').value = 'hyperhdr';
-                break;
-              default:
-                document.getElementById('selectSettingsSocket').value = 'manual';
-                document.getElementById('txtInputSettingsAddress').value = result.address;
-            }
-            document.getElementById('txtInputSettingsAddress').value = '127.0.0.1';
-            socketSelectChanged(document.getElementById('selectSettingsSocket'));
-          } else {
-            document.getElementById('txtInputSettingsAddress').value = result.address || '127.0.0.1';
-          }
+          const socket = document.getElementById('selectSettingsSocket');
+          socket.value = result.address === '/tmp/hyperhdr-domain' ? 'hyperhdr' : 'manual';
+          document.getElementById('txtInputSettingsSocketPath').value = localSocket.checked ? result.address : '';
+          document.getElementById('txtInputSettingsAddress').value = localSocket.checked ? '127.0.0.1' : result.address || '127.0.0.1';
+          socketSelectChanged(socket);
 
           document.getElementById('txtInputSettingsPort').value = result.port;
           document.getElementById('txtInputSettingsPriority').value = result.priority;
-
           document.getElementById('txtInputSettingsFPS').value = result.fps;
 
-          // Process Height/Width for easier selection
-          switch (result.width * result.height) {
-            case 57600:
-              document.getElementById('selectSettingsResolution').value = '320x180';
-              break;
-            case 36864:
-              document.getElementById('selectSettingsResolution').value = '256x144';
-              break;
-            case 20736:
-              document.getElementById('selectSettingsResolution').value = '192x108';
-              break;
-            case 9984:
-              document.getElementById('selectSettingsResolution').value = '128x78';
-              break;
-            default:
-              document.getElementById('selectSettingsResolution').value = 'manual';
-              document.getElementById('txtInputSettingsWidth').value = result.width;
-              document.getElementById('txtInputSettingsHeight').value = result.height;
-              break;
+          const resolution = document.getElementById('selectSettingsResolution');
+          resolution.value = `${result.width}x${result.height}`;
+          if (!resolution.value) {
+            resolution.value = 'manual';
           }
+          document.getElementById('txtInputSettingsWidth').value = result.width;
+          document.getElementById('txtInputSettingsHeight').value = result.height;
+          resolutionChanged(resolution);
 
-          Object.keys(availableQuirks).forEach((quirk) => {
-            logIt(`Processing: ${quirk}`);
-            const quirkval = availableQuirks[quirk];
-            /* eslint-disable eqeqeq */
-            if ((result.quirks & quirkval) == quirkval) {
-              logIt(`Quirk ${quirk} enabled!`);
-              document.getElementById(`checkSettings${quirk}`).checked = true;
-            }
-            /* eslint-enable eqeqeq */
+          unlistedQuirks = result.quirks & ~knownQuirksMask;
+          Object.entries(availableQuirks).forEach(([quirk, flag]) => {
+            document.getElementById(`checkSettings${quirk}`).checked = (result.quirks & flag) !== 0;
           });
 
           document.getElementById('checkSettingsVSync').checked = result.vsync;
@@ -310,14 +291,10 @@ window.serviceResetSettings = () => {
 window.serviceSaveSettings = () => {
   document.getElementById('txtInfoState').innerHTML = 'Collecting settings..';
 
-  let quirkcalc = 0;
-  Object.keys(availableQuirks).forEach((quirk) => {
-    logIt(`Processing quirk: ${quirk}`);
-    const quirkval = availableQuirks[quirk];
-    logIt(`Quirk val: ${quirkval}`);
-    if (document.getElementById(`checkSettings${quirk}`).checked === true) {
-      quirkcalc |= quirkval;
-      logIt(`Quirkcalc: ${quirkcalc}`);
+  let quirks = unlistedQuirks;
+  Object.entries(availableQuirks).forEach(([quirk, flag]) => {
+    if (document.getElementById(`checkSettings${quirk}`).checked) {
+      quirks |= flag;
     }
   });
 
@@ -384,7 +361,7 @@ window.serviceSaveSettings = () => {
 
     width: width || undefined,
     height: height || undefined,
-    quirks: quirkcalc,
+    quirks,
 
     vsync: document.getElementById('checkSettingsVSync').checked,
     autostart: document.getElementById('checkSettingsAutostart').checked,

@@ -21,6 +21,7 @@ window.switchView = function (view) {
   const settingItemsAdv = document.getElementById('settingItemsAdv');
   const settingItemsNormal = document.getElementById('settingItemsNormal');
   const btnAdvanced = document.getElementById('btnSettingsAdvanced');
+  document.querySelector('.main').scrollTop = 0;
   switch (view) {
     case 'service':
       service.style.display = 'block';
@@ -109,7 +110,7 @@ window.switchView = function (view) {
 };
 
 window.resolutionChanged = function (elem) {
-  document.getElementById('manualres').style.display = elem.value === 'manual' ? 'inline' : 'none';
+  document.getElementById('manualres').style.display = elem.value === 'manual' ? 'flex' : 'none';
 };
 
 window.socketCheckChanged = function (elem) {
@@ -123,7 +124,7 @@ window.socketCheckChanged = function (elem) {
 };
 
 window.socketSelectChanged = function (elem) {
-  document.getElementById('manualsocket').style.display = elem.value === 'manual' ? 'inline' : 'none';
+  document.getElementById('manualsocket').style.display = elem.value === 'manual' ? 'flex' : 'none';
 };
 
 window.toggleAdvanced = function () {

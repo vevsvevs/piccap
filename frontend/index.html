@@ -111,9 +111,7 @@
               <input type="text" id="txtInputSettingsFPS"/>
             </li>
           </ul><br/> 
-          <ul>
-            <li><p>_______________________________________________</p></li>
-          </ul><br/>
+          <hr/>
           <ul>
             <li>
               <p>Video capture backend</p>
@@ -143,60 +141,38 @@
             </ul><br/>
         </div>
         <div class="settingItems settingItemsAdv blueMode" id="settingItemsAdv">
-          <ul>
-           <li><p><b>Service advanced settings</b></p></li>
-         </ul><br/><br/>
-         <div class="dileVTCheckbox checklabel blueMode">
-           <ul>
-             <li>
-               <label><b>DILE_VT quirks:</b></label>
-             </li>
-             <li>
-               <div class="checkboxes blueMode">
-                 <label for="checkSettingsQUIRK_DILE_VT_NO_FREEZE_CAPTURE">QUIRK_DILE_VT_NO_FREEZE_CAPTURE<input type="checkbox" id="checkSettingsQUIRK_DILE_VT_NO_FREEZE_CAPTURE"/></label><br/>
-                 <label for="checkSettingsQUIRK_DILE_VT_CREATE_EX">QUIRK_DILE_VT_CREATE_EX<input type="checkbox" id="checkSettingsQUIRK_DILE_VT_CREATE_EX"/></label>
-               </div>
-             </li>
-             <li>
-               <div class="checkboxes blueMode">
-                 <label for="checkSettingsQUIRK_DILE_VT_DUMP_LOCATION_2">QUIRK_DILE_VT_DUMP_LOCATION_2<input type="checkbox" id="checkSettingsQUIRK_DILE_VT_DUMP_LOCATION_2"/></label>
-               </div>
-             </li>
-           </ul>
-         </div>
-         <ul>
-           <li><p>_______________________________________________</p></li>
-         </ul><br/><br/>
-         <div class="vtCaptureCheckbox checklabel blueMode">
-           <ul>
-             <li>
-               <label><b>vtCapture quirks:</b></label>
-             </li>
-             <li>
-               <div class="checkboxes blueMode">
-                 <label for="checkSettingsQUIRK_VTCAPTURE_FORCE_CAPTURE">QUIRK_VTCAPTURE_FORCE_CAPTURE<input type="checkbox" id="checkSettingsQUIRK_VTCAPTURE_FORCE_CAPTURE"/></label>
-               </div>
-             </li>
-           </ul><br/>
-         </div>
-         <ul>
-           <li><p>_______________________________________________</p></li>
-         </ul><br/><br/>
-         <div class="GlobalCheckbox checklabel blueMode">
-           <ul>
-             <li>
-               <div class="checkboxes blueMode">
-                 <label for="checkSettingsNoHDR">Disable HyperHDR SDR/HDR switch<input type="checkbox" id="checkSettingsNoHDR"/></label>
-               </div>
-             </li>
-             <li>
-               <div class="checkboxes blueMode">
-                 <label for="checkSettingsNoPowerstate">Disable powerstate check<input type="checkbox" id="checkSettingsNoPowerstate"/></label>
-               </div>
-             </li>
-           </ul><br/>
-         </div>
-       </div>
+          <p><b>Service advanced settings</b></p>
+          <div class="checklabel blueMode">
+            <p><b>DILE_VT quirks</b></p>
+            <div class="checkboxes blueMode">
+              <label for="checkSettingsQUIRK_DILE_VT_NO_FREEZE_CAPTURE">Skip frame freeze <input type="checkbox" id="checkSettingsQUIRK_DILE_VT_NO_FREEZE_CAPTURE"/></label>
+              <label for="checkSettingsQUIRK_DILE_VT_CREATE_EX">Use DILE_VT_CreateEx <input type="checkbox" id="checkSettingsQUIRK_DILE_VT_CREATE_EX"/></label>
+            </div>
+          </div>
+          <div class="checklabel blueMode">
+            <p><b>DILE_VT and vtCapture quirk</b></p>
+            <div class="checkboxes blueMode">
+              <label for="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION">DILE_VT dump location 2 / vtCapture scaler output <input type="checkbox" id="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION"/></label>
+            </div>
+          </div>
+          <div class="checklabel blueMode">
+            <p><b>vtCapture quirks</b></p>
+            <div class="checkboxes blueMode">
+              <label for="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_2">Scaler input <input type="checkbox" id="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_2"/></label>
+              <label for="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_3">Blended output <input type="checkbox" id="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_3"/></label>
+              <label for="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_4">OSD output <input type="checkbox" id="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_4"/></label>
+              <label for="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_5">Histogram output <input type="checkbox" id="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_5"/></label>
+              <label for="checkSettingsQUIRK_VTCAPTURE_FORCE_CAPTURE">Force capture <input type="checkbox" id="checkSettingsQUIRK_VTCAPTURE_FORCE_CAPTURE"/></label>
+            </div>
+          </div>
+          <div class="checklabel blueMode">
+            <p><b>General</b></p>
+            <div class="checkboxes blueMode">
+              <label for="checkSettingsNoHDR">Disable HyperHDR SDR/HDR switch <input type="checkbox" id="checkSettingsNoHDR"/></label>
+              <label for="checkSettingsNoPowerstate">Disable powerstate check <input type="checkbox" id="checkSettingsNoPowerstate"/></label>
+            </div>
+          </div>
+        </div>
         <div class="btns blueMode">
           <button onclick="serviceSaveSettings()" id="btnSettingsSave">Save</button>
           <button onclick="serviceResetSettings()" id="btnSettingsReset">Reset</button>
@@ -238,9 +214,7 @@
               <p>PicCap is the frontend app, which you have installed on your TV and you can see here, to make things as easy as possible. It ships and controls the seperated hyperion-webos background service, which controls the capture interfaces on your TV based on reverse engineering, proccesses the output and sends the resulting low quality image data to a receiver like Hyperion's flatbuffer server.<br/>On newer TVs there is no official way for capturing DRM-protected content like Netflix or Amazon. This restriction doesn't take place for content comming from an HDMI input.<br/>So currently as a workaround you can play your media using your PC, FireTV-Stick or Chromecast and still enjoy your LEDs.<br/><u>This app requires to be run as root and tries to do this at the first start using the Homebrew Channel.</u></p>
             </li>
           </ul>
-          <ul>
-            <li><p>_______________________________________________</p></li>
-          </ul><br/>
+          <hr/>
           <ul>
             <li>
               <p><br/>Feel free to raise an issue or pull request, or come to the OpenLG-Discord, if you have some questions.</p>
@@ -252,9 +226,7 @@
            <ul>
             <li><p>OpenLG-Discord: <a href="https://discord.gg/9sqAgHVRhP">discord.gg/9sqAgHVRhP</a></p></li>
           </ul><br/>
-          <ul>
-            <li><p>_______________________________________________</p></li>
-          </ul><br/>
+          <hr/>
           <ul>
             <li><p><br/>Some love to everyone who was, or still is involved into this project and of course the OpenLG-/Hyperion-Community! ♥</p></li>
           </ul><br/><br/>
