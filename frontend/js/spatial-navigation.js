@@ -1,7 +1,7 @@
 //
 // https://raw.githubusercontent.com/WICG/spatial-navigation/183f0146b6741007e46fa64ab0950447defdf8af/polyfill/spatial-navigation-polyfill.js
 // License: MIT
-// Line 97-104: Added checkbox behavior
+// Added Enter key support for checkboxes
 //
 /* Spatial Navigation Polyfill
  *
@@ -97,13 +97,11 @@ import './domrect-polyfill';
         startingPoint = null;
       }
 
-      // Added checkbox checking check
-      if ((e.keyCode === ENTER_KEY_CODE) && ('checkbox'.includes(eventTarget.getAttribute('type')))) {
-        if (eventTarget.checked == true) {
-          eventTarget.checked = false;
-        } else {
-          eventTarget.checked = true;
-        }
+      // Activate checkbox change handlers when using the TV remote.
+      if (e.keyCode === ENTER_KEY_CODE && eventTarget.type === 'checkbox' && !e.defaultPrevented) {
+        e.preventDefault();
+        eventTarget.click();
+        return;
       }
 
       if (!currentKeyMode

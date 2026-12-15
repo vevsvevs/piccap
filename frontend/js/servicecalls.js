@@ -1,21 +1,51 @@
 require('core-js/stable');
 
-const availableQuirks = {
-  // DILE_VT
+const captureQuirkCheckboxes = {
   QUIRK_DILE_VT_CREATE_EX: 0x1,
   QUIRK_DILE_VT_NO_FREEZE_CAPTURE: 0x2,
-  // DILE_VT and vtCapture
-  QUIRK_ALTERNATIVE_DUMP_LOCATION: 0x4,
-  // vtCapture
-  QUIRK_ALTERNATIVE_DUMP_LOCATION_2: 0x8,
-  QUIRK_ALTERNATIVE_DUMP_LOCATION_3: 0x10,
-  QUIRK_ALTERNATIVE_DUMP_LOCATION_4: 0x20,
-  QUIRK_ALTERNATIVE_DUMP_LOCATION_5: 0x40,
   QUIRK_VTCAPTURE_FORCE_CAPTURE: 0x100,
 };
 
-const knownQuirksMask = Object.values(availableQuirks).reduce((mask, flag) => mask | flag, 0);
-let unlistedQuirks = 0;
+// libvtcapture applies these overrides in order, with the last one taking priority.
+const vtCapturePoints = [0x4, 0x8, 0x10, 0x20, 0x40];
+const sharedCapturePoint = vtCapturePoints[0];
+const vtCapturePointMask = vtCapturePoints.reduce((mask, flag) => mask | flag, 0);
+let captureQuirks = 0;
+
+function updateCaptureSettingsVisibility() {
+  const { value: backend } = document.getElementById('selectSettingsVideoBackend');
+  const automatic = backend === 'auto';
+  document.getElementById('vtCaptureSettings').hidden = !(automatic || backend === 'libvtcapture');
+  document.getElementById('dileCaptureSettings').hidden = !(automatic || backend === 'libdile_vt');
+  document.getElementById('sharedCapturePointNote').hidden = !automatic;
+}
+
+function updateCapturePointControls() {
+  const activePoint = vtCapturePoints.reduce(
+    (point, flag) => ((captureQuirks & flag) !== 0 ? flag : point), 0,
+  );
+  document.getElementById('selectVtCapturePoint').value = String(activePoint);
+  document.getElementById('checkDileAlternativeCapturePoint').checked = (
+    (captureQuirks & sharedCapturePoint) !== 0
+  );
+}
+
+function bindCaptureSettings() {
+  document.getElementById('selectSettingsVideoBackend').addEventListener('change', updateCaptureSettingsVisibility);
+  document.getElementById('selectVtCapturePoint').addEventListener('change', ({ target }) => {
+    const point = Number(target.value);
+    // Keep the libdile_vt fallback when a higher-priority vtCapture point is selected.
+    const clearMask = point > sharedCapturePoint
+      ? vtCapturePointMask & ~sharedCapturePoint : vtCapturePointMask;
+    captureQuirks = (captureQuirks & ~clearMask) | point;
+    updateCapturePointControls();
+  });
+  document.getElementById('checkDileAlternativeCapturePoint').addEventListener('change', ({ target }) => {
+    captureQuirks = (captureQuirks & ~sharedCapturePoint) | (target.checked ? sharedCapturePoint : 0);
+    updateCapturePointControls();
+  });
+  updateCaptureSettingsVisibility();
+}
 
 let isRoot = false;
 let rootingInProgress = false;
@@ -201,10 +231,12 @@ function getSettings() {
           document.getElementById('txtInputSettingsHeight').value = result.height;
           resolutionChanged(resolution);
 
-          unlistedQuirks = result.quirks & ~knownQuirksMask;
-          Object.entries(availableQuirks).forEach(([quirk, flag]) => {
-            document.getElementById(`checkSettings${quirk}`).checked = (result.quirks & flag) !== 0;
+          captureQuirks = result.quirks || 0;
+          Object.entries(captureQuirkCheckboxes).forEach(([quirk, flag]) => {
+            document.getElementById(`checkSettings${quirk}`).checked = (captureQuirks & flag) !== 0;
           });
+          updateCapturePointControls();
+          updateCaptureSettingsVisibility();
 
           document.getElementById('checkSettingsVSync').checked = result.vsync;
           document.getElementById('checkSettingsAutostart').checked = result.autostart;
@@ -291,12 +323,13 @@ window.serviceResetSettings = () => {
 window.serviceSaveSettings = () => {
   document.getElementById('txtInfoState').innerHTML = 'Collecting settings..';
 
-  let quirks = unlistedQuirks;
-  Object.entries(availableQuirks).forEach(([quirk, flag]) => {
-    if (document.getElementById(`checkSettings${quirk}`).checked) {
-      quirks |= flag;
-    }
-  });
+  const quirks = Object.entries(captureQuirkCheckboxes).reduce(
+    (mask, [quirk, flag]) => {
+      const { checked } = document.getElementById(`checkSettings${quirk}`);
+      return (mask & ~flag) | (checked ? flag : 0);
+    },
+    captureQuirks,
+  );
 
   let width;
   let height;
@@ -503,6 +536,7 @@ window.tvReboot = () => {
 };
 
 window.addEventListener('load', () => {
+  bindCaptureSettings();
   logIt('Startup of PicCap...');
   checkRoot();
 

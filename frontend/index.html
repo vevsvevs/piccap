@@ -45,132 +45,139 @@
       
       <div id="settings" class="settings blueMode">
         <div class="settingItems settingItemsNormal blueMode" id="settingItemsNormal">
-          <ul>
-            <li><p><b>Service settings</b></p></li>
-          </ul><br/>
-          <ul>
-            <li>
+          <p><b>Service settings</b></p>
+          <div class="settingsRow">
+            <div class="settingField">
               <div class="checkboxes checklabel blueMode">
-                <br>
-               <label for="checkSettingsLocalSocket">Local socket<input type="checkbox" id="checkSettingsLocalSocket" onchange="socketCheckChanged(this)"/></label>
+                <label for="checkSettingsLocalSocket">Local socket<input type="checkbox" id="checkSettingsLocalSocket" onchange="socketCheckChanged(this)"/></label>
               </div>
-            </li>
+            </div>
             <div class="settingsocket blueMode" id="settingsocket">
-              <li>
-                <p>Socket</p>
+              <div class="settingField">
+                <p><label for="selectSettingsSocket">Socket</label></p>
                 <select name="selectSettingsSocket" id="selectSettingsSocket" onchange="socketSelectChanged(this)">
                   <option value="hyperhdr">/tmp/hyperhdr-domain</option>
                   <option value="manual">manual</option>
                 </select>
-              </li>
+              </div>
               <div class="manualsocket blueMode" id="manualsocket">
-                <li>
-                  <p>Socket path</p>
+                <div class="settingField">
+                  <p><label for="txtInputSettingsSocketPath">Socket path</label></p>
                   <input type="text" id="txtInputSettingsSocketPath"/>
-                </li>
+                </div>
               </div>
             </div>
             <div class="settingaddressport blueMode" id="settingaddressport">
-              <li>
-                <p>Address</p>
+              <div class="settingField">
+                <p><label for="txtInputSettingsAddress">Address</label></p>
                 <input type="text" id="txtInputSettingsAddress"/>
-              </li>
-              <li>
-                <p>Port</p>
+              </div>
+              <div class="settingField">
+                <p><label for="txtInputSettingsPort">Port</label></p>
                 <input type="text" id="txtInputSettingsPort"/>
-              </li>
+              </div>
             </div>
-            <li>
-              <p>Hyperion priority</p>
+            <div class="settingField">
+              <p><label for="txtInputSettingsPriority">Hyperion priority</label></p>
               <input type="text" id="txtInputSettingsPriority"/>
-            </li>
-          </ul><br/>
-          <ul>
-            <li>
-              <p>Resolution</p>
-                <select name="resolution" id="selectSettingsResolution" onchange="resolutionChanged(this)">
-                  <option value="320x180">320x180</option>
-                  <option value="256x144">256x144</option>
-                  <option value="192x108">192x108</option>
-                  <option value="128x78">128x78</option>
-                  <option value="manual">Manual</option>
-              </select>
-            </li>
-            <div class="manualres blueMode" id="manualres">
-              <li>
-                <p>Width</p>
-                <input type="text" id="txtInputSettingsWidth"/>
-              </li><br/>
-              <li>
-                <p>Height</p>
-                <input type="text" id="txtInputSettingsHeight"/>
-              </li>
             </div>
-            <li>
-              <p>Maximal FPS</p>
+          </div>
+          <div class="settingsRow">
+            <div class="settingField">
+              <p><label for="selectSettingsResolution">Resolution</label></p>
+              <select name="resolution" id="selectSettingsResolution" onchange="resolutionChanged(this)">
+                <option value="320x180">320x180</option>
+                <option value="256x144">256x144</option>
+                <option value="192x108">192x108</option>
+                <option value="128x78">128x78</option>
+                <option value="manual">Manual</option>
+              </select>
+            </div>
+            <div class="manualres blueMode" id="manualres">
+              <div class="settingField">
+                <p><label for="txtInputSettingsWidth">Width</label></p>
+                <input type="text" id="txtInputSettingsWidth"/>
+              </div>
+              <div class="settingField">
+                <p><label for="txtInputSettingsHeight">Height</label></p>
+                <input type="text" id="txtInputSettingsHeight"/>
+              </div>
+            </div>
+            <div class="settingField">
+              <p><label for="txtInputSettingsFPS">Maximal FPS</label></p>
               <input type="text" id="txtInputSettingsFPS"/>
-            </li>
-          </ul><br/> 
+            </div>
+          </div>
           <hr/>
-          <ul>
-            <li>
-              <p>Video capture backend</p>
+          <div class="settingsRow">
+            <div class="settingField">
+              <p><label for="selectSettingsVideoBackend">Video capture backend</label></p>
               <select name="selectSettingsVideoBackend" id="selectSettingsVideoBackend">
                 <option value="auto">Automatic detection</option>
-                <option value="libdile_vt">libdile_vt (WebOS 3.x+)</option>
-                <option value="libvtcapture">libvtcapture (WebOS 5.x+)</option>
-                <option value="disabled">disabled</option>
+                <option value="libdile_vt">libdile_vt (webOS 3.x+)</option>
+                <option value="libvtcapture">libvtcapture (webOS 5.x+)</option>
+                <option value="disabled">Disabled</option>
               </select>
-            </li>
-            <li>
-              <p>Graphical capture backend</p>
+            </div>
+            <div class="settingField">
+              <p><label for="selectSettingsGraphicalBackend">Graphical capture backend</label></p>
               <select name="selectSettingsGraphicalBackend" id="selectSettingsGraphicalBackend">
                 <option value="auto">Automatic detection</option>
-                <option value="libgm">libgm (WebOS 3.x+)</option>
-                <option value="libhalgal">libhalgal (WebOS 5.x+)</option>
-                <option value="disabled">disabled</option>
+                <option value="libgm">libgm (webOS 3.x+)</option>
+                <option value="libhalgal">libhalgal (webOS 5.x+)</option>
+                <option value="disabled">Disabled</option>
               </select>
-              </li>
-              <li>
-                <div class="checkboxes checklabel blueMode">
-                  <label for="checkSettingsAutostart">Autostart<input type="checkbox" id="checkSettingsAutostart"/></label><br/>
-                  <label for="checkSettingsVSync">VSync<input type="checkbox" id="checkSettingsVSync"/></label>
-                  <label for="checkSettingsNV12">NV12<input type="checkbox" id="checkSettingsNV12"/></label>
-                </div>
-              </li>
-            </ul><br/>
+            </div>
+            <div class="settingField checkboxes checklabel blueMode">
+              <label for="checkSettingsAutostart">Autostart <input type="checkbox" id="checkSettingsAutostart"/></label>
+              <label for="checkSettingsVSync">VSync <input type="checkbox" id="checkSettingsVSync"/></label>
+              <label for="checkSettingsNV12">NV12 <input type="checkbox" id="checkSettingsNV12"/></label>
+            </div>
+          </div>
         </div>
         <div class="settingItems settingItemsAdv blueMode" id="settingItemsAdv">
           <p><b>Service advanced settings</b></p>
-          <div class="checklabel blueMode">
-            <p><b>DILE_VT quirks</b></p>
-            <div class="checkboxes blueMode">
-              <label for="checkSettingsQUIRK_DILE_VT_NO_FREEZE_CAPTURE">Skip frame freeze <input type="checkbox" id="checkSettingsQUIRK_DILE_VT_NO_FREEZE_CAPTURE"/></label>
-              <label for="checkSettingsQUIRK_DILE_VT_CREATE_EX">Use DILE_VT_CreateEx <input type="checkbox" id="checkSettingsQUIRK_DILE_VT_CREATE_EX"/></label>
-            </div>
+          <div class="settingsRow">
+            <section id="vtCaptureSettings" class="captureSettings checklabel blueMode" aria-labelledby="vtCaptureHeading">
+              <p id="vtCaptureHeading"><b>libvtcapture</b></p>
+              <div class="settingField">
+                <p><label for="selectVtCapturePoint">Capture point</label></p>
+                <select id="selectVtCapturePoint">
+                  <option value="0">Display output (default)</option>
+                  <option value="4">Scaler output</option>
+                  <option value="8">Scaler input</option>
+                  <option value="16">Blended output</option>
+                  <option value="32">OSD output</option>
+                  <option value="64">Histogram output</option>
+                </select>
+              </div>
+              <div class="checkboxes blueMode">
+                <label for="checkSettingsQUIRK_VTCAPTURE_FORCE_CAPTURE">Force capture (requires /dev/forcecapture) <input type="checkbox" id="checkSettingsQUIRK_VTCAPTURE_FORCE_CAPTURE"/></label>
+              </div>
+            </section>
+            <section id="dileCaptureSettings" class="captureSettings checklabel blueMode" aria-labelledby="dileCaptureHeading">
+              <p id="dileCaptureHeading"><b>libdile_vt compatibility</b></p>
+              <div class="checkboxes blueMode">
+                <label for="checkSettingsQUIRK_DILE_VT_NO_FREEZE_CAPTURE">Skip frame freeze <input type="checkbox" id="checkSettingsQUIRK_DILE_VT_NO_FREEZE_CAPTURE"/></label>
+                <label for="checkSettingsQUIRK_DILE_VT_CREATE_EX">Use DILE_VT_CreateEx <input type="checkbox" id="checkSettingsQUIRK_DILE_VT_CREATE_EX"/></label>
+                <label for="checkDileAlternativeCapturePoint">Alternative capture point 2 (webOS 3.4) <input type="checkbox" id="checkDileAlternativeCapturePoint"/></label>
+              </div>
+            </section>
           </div>
-          <div class="checklabel blueMode">
-            <p><b>DILE_VT and vtCapture quirk</b></p>
-            <div class="checkboxes blueMode">
-              <label for="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION">DILE_VT dump location 2 / vtCapture scaler output <input type="checkbox" id="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION"/></label>
-            </div>
-          </div>
-          <div class="checklabel blueMode">
-            <p><b>vtCapture quirks</b></p>
-            <div class="checkboxes blueMode">
-              <label for="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_2">Scaler input <input type="checkbox" id="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_2"/></label>
-              <label for="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_3">Blended output <input type="checkbox" id="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_3"/></label>
-              <label for="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_4">OSD output <input type="checkbox" id="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_4"/></label>
-              <label for="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_5">Histogram output <input type="checkbox" id="checkSettingsQUIRK_ALTERNATIVE_DUMP_LOCATION_5"/></label>
-              <label for="checkSettingsQUIRK_VTCAPTURE_FORCE_CAPTURE">Force capture <input type="checkbox" id="checkSettingsQUIRK_VTCAPTURE_FORCE_CAPTURE"/></label>
-            </div>
-          </div>
-          <div class="checklabel blueMode">
-            <p><b>General</b></p>
-            <div class="checkboxes blueMode">
-              <label for="checkSettingsNoHDR">Disable HyperHDR SDR/HDR switch <input type="checkbox" id="checkSettingsNoHDR"/></label>
-              <label for="checkSettingsNoPowerstate">Disable powerstate check <input type="checkbox" id="checkSettingsNoPowerstate"/></label>
-            </div>
+          <p id="sharedCapturePointNote" class="settingsHint">Scaler output and the libdile_vt alternative capture point use the same backend flag.</p>
+          <div class="settingsRow checklabel blueMode">
+            <section class="captureSettings" aria-labelledby="hdrSettingsHeading">
+              <p id="hdrSettingsHeading"><b>HyperHDR</b></p>
+              <div class="checkboxes blueMode">
+                <label for="checkSettingsNoHDR">Disable SDR/HDR switching <input type="checkbox" id="checkSettingsNoHDR"/></label>
+              </div>
+            </section>
+            <section class="captureSettings" aria-labelledby="powerSettingsHeading">
+              <p id="powerSettingsHeading"><b>Power state</b></p>
+              <div class="checkboxes blueMode">
+                <label for="checkSettingsNoPowerstate">Disable power state check <input type="checkbox" id="checkSettingsNoPowerstate"/></label>
+              </div>
+            </section>
           </div>
         </div>
         <div class="btns blueMode">
