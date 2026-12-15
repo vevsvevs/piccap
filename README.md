@@ -29,6 +29,8 @@ Open PicCap from the added repository to install or update it. This fork uses th
 
 GitHub Actions builds the backend pinned by the submodule and the frontend together. A successful build on `main` publishes the IPK and its manifest when the app version changes. Bump the version in `frontend/appinfo.json`, `package.json`, and `package-lock.json` to publish an update.
 
+If a push has no run, open [GitHub Actions](https://github.com/vevsvevs/piccap/actions/workflows/build_piccap.yml), choose **Run workflow** on `main`, and wait for both jobs to finish. The published release should contain the IPK and the manifest.
+
 ## How to install  
 
 ### What do you need?  
