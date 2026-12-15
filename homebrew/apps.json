@@ -1,0 +1,16 @@
+{
+  "paging": {
+    "page": 1,
+    "count": 1,
+    "maxPage": 1,
+    "itemsTotal": 1
+  },
+  "packages": [
+    {
+      "id": "org.webosbrew.piccap",
+      "title": "PicCap",
+      "iconUri": "https://raw.githubusercontent.com/vevsvevs/piccap/main/frontend/assets/logo_big.png",
+      "manifestUrl": "https://github.com/vevsvevs/piccap/releases/latest/download/org.webosbrew.piccap.manifest.json"
+    }
+  ]
+}

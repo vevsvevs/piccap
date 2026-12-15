@@ -17,6 +17,18 @@ https://user-images.githubusercontent.com/51515147/192116249-f5080f02-3566-4c94-
 
 This footage is captured on a webOS5-TV using vtCapture as library.
 
+## Install this fork through Homebrew Channel
+
+On a rooted webOS TV, open **Homebrew Channel → Settings → Add repository** and enter:
+
+```text
+https://raw.githubusercontent.com/vevsvevs/piccap/main/homebrew/apps.json
+```
+
+Open PicCap from the added repository to install or update it. This fork uses the same application ID as the upstream PicCap installation.
+
+GitHub Actions builds the backend pinned by the submodule and the frontend together. A successful build on `main` publishes the IPK and its manifest when the app version changes. Bump the version in `frontend/appinfo.json`, `package.json`, and `package-lock.json` to publish an update.
+
 ## How to install  
 
 ### What do you need?  
