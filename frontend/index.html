@@ -1,279 +1,232 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" dir="ltr">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PicCap - Hyperion Sender App</title>
-    <script src="webOSTVjs-1.2.4/webOSTV.js" charset="utf-8"></script>
-    <script src="webOSTVjs-1.2.4/webOSTV-dev.js" charset="utf-8"></script>
-    <script type="text/javascript" src="./ui.bundled.js"></script>
-    <script type="text/javascript" src="./servicecalls.bundled.js"></script>
-    <script type="text/javascript" src="./spatialnavigation.bundled.js"></script>
-    <link rel="stylesheet" href="./css/basicui.css" media="screen">
-    <link rel="stylesheet" href="./css/blueui.css" media="screen">
-    <link rel="stylesheet" href="./css/darkui.css" media="screen">
-    <link rel="stylesheet" href="./css/blackui.css" media="screen">
-   </head>
-  <body>
-    <nav>
-      <div class="menu blueMode" id="menu">
-        <div class="logo blueMode">
-          <p>PicCap - Hyperion Sender App</p><p id="txtPicCapVersion">loading...</p>
-        </div>
-        <ul>
-          <li><button onclick="switchView('service')" id="btnNavService">Service</button></li>
-          <li><button onclick="switchView('settings')" id="btnNavSettings">Settings</button></li>
-          <li><button onclick="switchView('logs')" id="btnNavLogs">Logs</button></li>
-          <li><button onclick="switchView('about')" id="btnNavAbout">About</button></li>
-        </ul>
-      </div>
-    </nav>
-    <div class="background blueMode"></div>
-    <div class="main blueMode">
-      <div id="service" class="service blueMode">
-        <div class="title blueMode"><p>hyperion-webos</p><p id="txtServiceVersion">loading..</p>
-        </div>
-        <div class="sub_title blueMode" id="txtServiceStatus">Loading status..</div>
-        <div class="btns blueMode">
-          <button onclick="serviceStart()" id="btnServiceStart">Start</button>
-          <button onclick="serviceStop()" id="btnServiceStop">Stop</button>
-        </div>
-        <div class="btns blueMode">
-          <button onclick="serviceReload()" id="btnServiceReload">Reload</button>
-        </div>
-      </div>
-      
-      <div id="settings" class="settings blueMode">
-        <div class="settingItems settingItemsNormal blueMode" id="settingItemsNormal">
-          <p><b>Service settings</b></p>
-          <div class="settingsRow">
-            <div class="settingField">
-              <div class="checkboxes checklabel blueMode">
-                <label for="checkSettingsLocalSocket">Local socket<input type="checkbox" id="checkSettingsLocalSocket" onchange="socketCheckChanged(this)"/></label>
-              </div>
-            </div>
-            <div class="settingsocket blueMode" id="settingsocket">
-              <div class="settingField">
-                <p><label for="selectSettingsSocket">Socket</label></p>
-                <select name="selectSettingsSocket" id="selectSettingsSocket" onchange="socketSelectChanged(this)">
-                  <option value="hyperhdr">/tmp/hyperhdr-domain</option>
-                  <option value="manual">manual</option>
-                </select>
-              </div>
-              <div class="manualsocket blueMode" id="manualsocket">
-                <div class="settingField">
-                  <p><label for="txtInputSettingsSocketPath">Socket path</label></p>
-                  <input type="text" id="txtInputSettingsSocketPath"/>
-                </div>
-              </div>
-            </div>
-            <div class="settingaddressport blueMode" id="settingaddressport">
-              <div class="settingField">
-                <p><label for="txtInputSettingsAddress">Address</label></p>
-                <input type="text" id="txtInputSettingsAddress"/>
-              </div>
-              <div class="settingField">
-                <p><label for="txtInputSettingsPort">Port</label></p>
-                <input type="text" id="txtInputSettingsPort"/>
-              </div>
-            </div>
-            <div class="settingField">
-              <p><label for="txtInputSettingsPriority">Hyperion priority</label></p>
-              <input type="text" id="txtInputSettingsPriority"/>
-            </div>
-          </div>
-          <div class="settingsRow">
-            <div class="settingField">
-              <p><label for="selectSettingsResolution">Resolution</label></p>
-              <select name="resolution" id="selectSettingsResolution" onchange="resolutionChanged(this)">
-                <option value="320x180">320x180</option>
-                <option value="256x144">256x144</option>
-                <option value="192x108">192x108</option>
-                <option value="128x78">128x78</option>
-                <option value="manual">Manual</option>
-              </select>
-            </div>
-            <div class="manualres blueMode" id="manualres">
-              <div class="settingField">
-                <p><label for="txtInputSettingsWidth">Width</label></p>
-                <input type="text" id="txtInputSettingsWidth"/>
-              </div>
-              <div class="settingField">
-                <p><label for="txtInputSettingsHeight">Height</label></p>
-                <input type="text" id="txtInputSettingsHeight"/>
-              </div>
-            </div>
-            <div class="settingField">
-              <p><label for="txtInputSettingsFPS">Maximal FPS</label></p>
-              <input type="text" id="txtInputSettingsFPS"/>
-            </div>
-          </div>
-          <hr/>
-          <div class="settingsRow">
-            <div class="settingField">
-              <p><label for="selectSettingsVideoBackend">Video capture backend</label></p>
-              <select name="selectSettingsVideoBackend" id="selectSettingsVideoBackend">
-                <option value="auto">Automatic detection</option>
-                <option value="libdile_vt">libdile_vt (webOS 3.x+)</option>
-                <option value="libvtcapture">libvtcapture (webOS 5.x+)</option>
-                <option value="disabled">Disabled</option>
-              </select>
-            </div>
-            <div class="settingField">
-              <p><label for="selectSettingsGraphicalBackend">Graphical capture backend</label></p>
-              <select name="selectSettingsGraphicalBackend" id="selectSettingsGraphicalBackend">
-                <option value="auto">Automatic detection</option>
-                <option value="libgm">libgm (webOS 3.x+)</option>
-                <option value="libhalgal">libhalgal (webOS 5.x+)</option>
-                <option value="disabled">Disabled</option>
-              </select>
-            </div>
-            <div class="settingField checkboxes checklabel blueMode">
-              <label for="checkSettingsAutostart">Autostart <input type="checkbox" id="checkSettingsAutostart"/></label>
-              <label for="checkSettingsVSync">VSync <input type="checkbox" id="checkSettingsVSync"/></label>
-              <label for="checkSettingsNV12">NV12 <input type="checkbox" id="checkSettingsNV12"/></label>
-            </div>
-          </div>
-        </div>
-        <div class="settingItems settingItemsAdv blueMode" id="settingItemsAdv">
-          <p><b>Service advanced settings</b></p>
-          <div class="settingsRow">
-            <section id="vtCaptureSettings" class="captureSettings checklabel blueMode" aria-labelledby="vtCaptureHeading">
-              <p id="vtCaptureHeading"><b>libvtcapture</b></p>
-              <div class="settingField">
-                <p><label for="selectVtCapturePoint">Capture point</label></p>
-                <select id="selectVtCapturePoint">
-                  <option value="0">Display output (default)</option>
-                  <option value="4">Scaler output</option>
-                  <option value="8">Scaler input</option>
-                  <option value="16">Blended output</option>
-                  <option value="32">OSD output</option>
-                  <option value="64">Histogram output</option>
-                </select>
-              </div>
-              <div class="checkboxes blueMode">
-                <label for="checkSettingsQUIRK_VTCAPTURE_FORCE_CAPTURE">Force capture (requires /dev/forcecapture) <input type="checkbox" id="checkSettingsQUIRK_VTCAPTURE_FORCE_CAPTURE"/></label>
-              </div>
-            </section>
-            <section id="dileCaptureSettings" class="captureSettings checklabel blueMode" aria-labelledby="dileCaptureHeading">
-              <p id="dileCaptureHeading"><b>libdile_vt compatibility</b></p>
-              <div class="checkboxes blueMode">
-                <label for="checkSettingsQUIRK_DILE_VT_NO_FREEZE_CAPTURE">Skip frame freeze <input type="checkbox" id="checkSettingsQUIRK_DILE_VT_NO_FREEZE_CAPTURE"/></label>
-                <label for="checkSettingsQUIRK_DILE_VT_CREATE_EX">Use DILE_VT_CreateEx <input type="checkbox" id="checkSettingsQUIRK_DILE_VT_CREATE_EX"/></label>
-                <label for="checkDileAlternativeCapturePoint">Alternative capture point 2 (webOS 3.4) <input type="checkbox" id="checkDileAlternativeCapturePoint"/></label>
-              </div>
-            </section>
-          </div>
-          <p id="sharedCapturePointNote" class="settingsHint">Scaler output and the libdile_vt alternative capture point use the same backend flag.</p>
-          <div class="settingsRow checklabel blueMode">
-            <section class="captureSettings" aria-labelledby="hdrSettingsHeading">
-              <p id="hdrSettingsHeading"><b>HyperHDR</b></p>
-              <div class="checkboxes blueMode">
-                <label for="checkSettingsNoHDR">Disable SDR/HDR switching <input type="checkbox" id="checkSettingsNoHDR"/></label>
-              </div>
-            </section>
-            <section class="captureSettings" aria-labelledby="powerSettingsHeading">
-              <p id="powerSettingsHeading"><b>Power state</b></p>
-              <div class="checkboxes blueMode">
-                <label for="checkSettingsNoPowerstate">Disable power state check <input type="checkbox" id="checkSettingsNoPowerstate"/></label>
-              </div>
-            </section>
-          </div>
-        </div>
-        <div class="btns blueMode">
-          <button onclick="serviceSaveSettings()" id="btnSettingsSave">Save</button>
-          <button onclick="serviceResetSettings()" id="btnSettingsReset">Reset</button>
-          <button onclick="toggleAdvanced()" id="btnSettingsAdvanced">Advanced</button>
-        </div>
-        <div class="btns blueMode">
-          <button onclick="tvReboot()" id="btnSettingsReboot">Reboot</button>
-        </div>
-      </div>
-      
-      <div id="logs" class="logs blueMode">
-        <div class="upperTab blueMode">
-          <p>Some very simple experimental feature to collect logs. Setup logging is needed after a reboot.<br/>Will be reworked in newer versions. Press the load button to get last 200 log entries.</p>
-          <div class="logsBtns btns blueMode" id="logsBtns">
-            <button id="btnLogSwitchPicCap" onclick="switchLog('piccap')">PicCap</button>
-            <button id="btnLogSwitchHyperion" onclick="switchLog('hyperion')">Hyperion-WebOS</button>
-            <button id="btnLogStartStop" onclick="startStopLogging()">Setup logging</button>
-            <button id="btnLogReload" onclick="reloadHyperionLog()">Load last 200</button>
-            <button id="btnKillHyperion" onclick="restartHyperion()">Full service restart</button>
-          </div>
-        </div>
-        <div class="consoleLog logBox blueMode" id="consoleLog">
-          <textarea id="textareaConsoleLog">Logs from PicCap
-          </textarea>
-        </div>
-        <div class="hyperionLog logBox blueMode" id="hyperionLog">
-          <textarea id="textareaHyperionLog">Logs from hyperion-webos - Log gathering must be started and reloaded manually.
-          </textarea>
-        </div>
-      </div>
-      
-      <div id="about" class="About blueMode">
-        <div class="sub_title blueMode">
-          <p>Some info about this project</p>
-        </div><br/>
-        <div class="aboutItems blueMode">
-          <ul>
-            <li>
-              <p>PicCap is the frontend app, which you have installed on your TV and you can see here, to make things as easy as possible. It ships and controls the seperated hyperion-webos background service, which controls the capture interfaces on your TV based on reverse engineering, proccesses the output and sends the resulting low quality image data to a receiver like Hyperion's flatbuffer server.<br/>On newer TVs there is no official way for capturing DRM-protected content like Netflix or Amazon. This restriction doesn't take place for content comming from an HDMI input.<br/>So currently as a workaround you can play your media using your PC, FireTV-Stick or Chromecast and still enjoy your LEDs.<br/><u>This app requires to be run as root and tries to do this at the first start using the Homebrew Channel.</u></p>
-            </li>
-          </ul>
-          <hr/>
-          <ul>
-            <li>
-              <p><br/>Feel free to raise an issue or pull request, or come to the OpenLG-Discord, if you have some questions.</p>
-            </li> 
-          </ul><br/>
-          <ul>
-            <li><p>GitHub-Links: <a href="https://github.com/webosbrew/hyperion-webos">github.com/webosbrew/hyperion-webos</a> | <a href="https://github.com/TBSniller/piccap">github.com/TBSniller/piccap</a></p></li>
-          </ul><br/>
-           <ul>
-            <li><p>OpenLG-Discord: <a href="https://discord.gg/9sqAgHVRhP">discord.gg/9sqAgHVRhP</a></p></li>
-          </ul><br/>
-          <hr/>
-          <ul>
-            <li><p><br/>Some love to everyone who was, or still is involved into this project and of course the OpenLG-/Hyperion-Community! ♥</p></li>
-          </ul><br/><br/>
-          <ul>
-            <li>
-              <p style="text-align: left">hyperion-webos</p>
-              <div class="hyperionwebosContributors avatars blueMode"></div>
-            </li>
-            <li>
-              <p style="text-align: left">PicCap</p>
-              <div class="piccapContributors avatars blueMode"></div>
-            </li>
-          </ul>
-        </div>
-      </div>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PicCap</title>
+  <link rel="stylesheet" href="css/basicui.css">
+  <script src="webOSTVjs-1.2.4/webOSTV.js"></script>
+  <script src="webOSTVjs-1.2.4/webOSTV-dev.js"></script>
+  <script src="ui.bundled.js"></script>
+  <script src="servicecalls.bundled.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="spectrum" x1="0" y1="0.8" x2="1" y2="0.2">
+        <stop stop-color="#35efd1"/><stop offset=".37" stop-color="#53beff"/>
+        <stop offset=".68" stop-color="#986dff"/><stop offset="1" stop-color="#ff79bf"/>
+      </linearGradient>
+      <g id="monitor"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M8 21h8M12 17v4"/></g>
+      <g id="fps"><path d="M2 12h5l3-9 4 18 3-9h5"/></g>
+      <g id="size"><path d="M8 3H4a1 1 0 0 0-1 1v4m0 8v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4m0-8V4a1 1 0 0 0-1-1h-4"/><rect x="7" y="8" width="10" height="8" rx="1"/></g>
+      <g id="network"><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M12 8v4M5 16v-4h14v4"/></g>
+      <g id="video"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4z"/></g>
+      <g id="layers"><path d="M12 2L2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></g>
+      <g id="start"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></g>
+      <g id="stop"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx=".8" fill="currentColor"/></g>
+      <g id="refresh"><path d="M3 10a9 9 0 0 1 16-3l2 2m0-6v6h-6m6 5a9 9 0 0 1-16 3l-2-2m0 6v-6h6"/></g>
+      <g id="restart"><path d="M3 4v6h6M3 10a9 9 0 1 1 .8 6M12 7v5l3 2"/></g>
+      <g id="power"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></g>
+      <g id="chip"><rect x="5" y="5" width="14" height="14" rx="2.5"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></g>
+    </defs>
+  </svg>
+  <header>
+    <svg class="brand" viewBox="0 0 76 72" aria-hidden="true">
+      <g fill="none" stroke="url(#spectrum)" stroke-width="6" stroke-linecap="round">
+        <rect x="4" y="6" width="68" height="48" rx="11"/><path d="M24 65h28v.01"/>
+      </g>
+      <path d="M22 30h7l5-11 7 22 5-11h8" stroke="#f7fcff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <div class="wordmark">
+      <h1>PicCap <span id="txtPicCapVersion"></span></h1>
+      <p data-ru="Динамическая подсветка для webOS">Ambient lighting for webOS</p>
     </div>
-    <div class="status blueMode">
-      <div class="lightMode blueMode">
-        <button id="btnLightBlue" onclick="switchLightMode('blue')"><img src="assets/icon_lightModeBlue.png"></img></button>
-        <button id="btnLightDark" onclick="switchLightMode('dark')"><img src="assets/icon_lightModeDark.png"></img></button>
-        <button id="btnLightBlack" onclick="switchLightMode('black')"><img src="assets/icon_lightModeBlack.png"></img></button>
-      </div>
-      <div class="info blueMode">
-        <p>State: </p>
-        <p id="txtInfoState">Loading..</p>
-        
-        <p> | Receiver: </p>
-        <p id="txtInfoReceiver">n/a</p>
-        
-        <!--- UI --->
-        <p> | UI: </p>
-        <p id="txtInfoUI">n/a</p>
-        
-        <!--- Video --->
-        <p> | Video: </p>
-        <p id="txtInfoVideo">n/a</p>
-        
-        <p> | FPS: </p>
-        <p id="txtInfoFPS">n/a</p>
-      </div>
+    <div class="device">
+      <strong id="deviceName">LG webOS TV</strong>
+      <p>hyperion-webos <span id="txtServiceVersion">…</span></p>
     </div>
-  </body>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#monitor"/></svg>
+  </header>
+
+  <main>
+    <aside id="summary" data-state="loading">
+      <div class="hero">
+        <canvas id="aurora" width="900" height="220" aria-hidden="true"></canvas>
+        <div class="headline"><i></i><h2 id="txtServiceStatus" aria-live="polite" data-ru="Подключение…">Connecting…</h2></div>
+        <p id="txtInfoReceiver" data-ru="Проверяем состояние службы">Checking service status</p>
+      </div>
+      <dl>
+        <div><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#fps"/></svg><span data-ru="Частота кадров">Frame rate</span></dt><dd id="txtInfoFPS">—</dd></div>
+        <div><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#size"/></svg><span data-ru="Разрешение">Resolution</span></dt><dd id="txtInfoSize">—</dd></div>
+        <div><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#network"/></svg><span data-ru="Приёмник">Receiver</span></dt><dd id="txtInfoAddress">—</dd></div>
+        <div><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#video"/></svg><span data-ru="Захват видео">Video capture</span></dt><dd id="txtInfoVideo">—</dd></div>
+        <div><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#layers"/></svg><span data-ru="Интерфейс ТВ">UI capture</span></dt><dd id="txtInfoUI">—</dd></div>
+      </dl>
+    </aside>
+
+    <div class="workspace">
+      <nav>
+        <button id="btnNavService" data-view="service" data-ru="Главная">Service</button>
+        <button id="btnNavSettings" data-view="settings" data-ru="Настройки">Settings</button>
+        <button id="btnNavLogs" data-view="logs" data-ru="Журнал">Logs</button>
+        <button id="btnNavAbout" data-view="about" data-ru="О PicCap">About</button>
+      </nav>
+      <section id="service">
+        <button class="action" id="btnServiceStart" disabled>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#start"/></svg>
+          <span><b data-ru="Запустить захват">Start capture</b><small data-ru="Передавать кадры в Hyperion или HyperHDR">Send frames to Hyperion or HyperHDR</small></span>
+        </button>
+        <button class="action" id="btnServiceStop" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#stop"/></svg>
+          <span><b data-ru="Остановить захват">Stop capture</b><small data-ru="Прекратить отправку кадров на приёмник">Stop sending frames to the receiver</small></span>
+        </button>
+        <button class="action" id="btnServiceReload">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#refresh"/></svg>
+          <span><b data-ru="Обновить данные">Refresh status</b><small data-ru="Загрузить состояние и настройки службы">Reload status and saved settings</small></span>
+        </button>
+        <button class="action" id="btnKillHyperion">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#restart"/></svg>
+          <span><b data-ru="Перезапустить службу">Restart service</b><small data-ru="Остановить и снова запустить hyperion-webos">Restart the hyperion-webos process</small></span>
+        </button>
+        <button class="action" id="btnSettingsReboot">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#power"/></svg>
+          <span><b data-ru="Перезагрузить ТВ">Reboot TV</b><small data-ru="Закрыть приложения и перезагрузить webOS">Close all apps and restart webOS</small></span>
+        </button>
+      </section>
+
+      <section id="settings" hidden>
+        <div class="scroll">
+          <div id="settingItemsNormal">
+            <h3 data-ru="Подключение">Connection</h3>
+            <label><span data-ru="Локальный сокет">Local socket</span><input type="checkbox" id="checkSettingsLocalSocket"></label>
+            <div id="settingaddressport">
+              <label><span data-ru="Адрес сервера">Server address</span><input type="text" id="txtInputSettingsAddress" spellcheck="false"></label>
+              <label><span data-ru="Порт">Port</span><input type="text" inputmode="numeric" id="txtInputSettingsPort"></label>
+            </div>
+            <div id="settingsocket" hidden>
+              <label><span data-ru="Сокет">Socket</span><select id="selectSettingsSocket">
+                <option value="hyperhdr">/tmp/hyperhdr-domain</option>
+                <option value="manual" data-ru="Вручную">Manual</option>
+              </select></label>
+              <label id="manualsocket" hidden><span data-ru="Путь">Socket path</span><input type="text" id="txtInputSettingsSocketPath" spellcheck="false"></label>
+            </div>
+            <label><span data-ru="Приоритет Hyperion">Hyperion priority</span><input type="text" inputmode="numeric" id="txtInputSettingsPriority"></label>
+            <h3 data-ru="Захват">Capture</h3>
+            <label><span data-ru="Разрешение">Resolution</span><select id="selectSettingsResolution">
+              <option value="320x180">320 × 180</option>
+              <option value="256x144">256 × 144</option>
+              <option value="192x108">192 × 108</option>
+              <option value="128x78">128 × 78</option>
+              <option value="manual" data-ru="Вручную">Manual</option>
+            </select></label>
+            <div id="manualres" hidden>
+              <label><span data-ru="Ширина">Width</span><input type="text" inputmode="numeric" id="txtInputSettingsWidth"></label>
+              <label><span data-ru="Высота">Height</span><input type="text" inputmode="numeric" id="txtInputSettingsHeight"></label>
+            </div>
+            <label><span data-ru="Лимит FPS (0 — без лимита)">FPS limit (0 for unlimited)</span><input type="text" inputmode="numeric" id="txtInputSettingsFPS"></label>
+            <label><span data-ru="Видео">Video backend</span><select id="selectSettingsVideoBackend">
+              <option value="auto" data-ru="Автоматически">Automatic</option>
+              <option value="libdile_vt">libdile_vt (webOS 3+)</option>
+              <option value="libvtcapture">libvtcapture (webOS 5+)</option>
+              <option value="disabled" data-ru="Выкл.">Disabled</option>
+            </select></label>
+            <label><span data-ru="Интерфейс">UI backend</span><select id="selectSettingsGraphicalBackend">
+              <option value="auto" data-ru="Автоматически">Automatic</option>
+              <option value="libgm">libgm (webOS 3+)</option>
+              <option value="libhalgal">libhalgal (webOS 5+)</option>
+              <option value="disabled" data-ru="Выкл.">Disabled</option>
+            </select></label>
+            <label><span data-ru="Автозапуск">Autostart</span><input type="checkbox" id="checkSettingsAutostart"></label>
+            <label>VSync<input type="checkbox" id="checkSettingsVSync"></label>
+            <label>NV12<input type="checkbox" id="checkSettingsNV12"></label>
+          </div>
+          <div id="settingItemsAdv" hidden>
+            <div id="vtCaptureSettings">
+              <h3>libvtcapture</h3>
+              <label><span data-ru="Точка захвата">Capture point</span><select id="selectVtCapturePoint">
+                <option value="0" data-ru="Выход дисплея">Display output (default)</option>
+                <option value="4" data-ru="Выход скейлера">Scaler output</option>
+                <option value="8" data-ru="Вход скейлера">Scaler input</option>
+                <option value="16" data-ru="После смешивания">Blended output</option>
+                <option value="32" data-ru="Выход OSD">OSD output</option>
+                <option value="64" data-ru="Гистограмма">Histogram output</option>
+              </select></label>
+              <label><span data-ru="Принудительный захват">Force capture</span><input type="checkbox" id="checkSettingsQUIRK_VTCAPTURE_FORCE_CAPTURE"></label>
+              <p data-ru="Для принудительного захвата нужен /dev/forcecapture.">Force capture requires /dev/forcecapture.</p>
+            </div>
+            <div id="dileCaptureSettings">
+              <h3>libdile_vt</h3>
+              <label><span data-ru="Пропускать заморозку кадра">Skip frame freeze</span><input type="checkbox" id="checkSettingsQUIRK_DILE_VT_NO_FREEZE_CAPTURE"></label>
+              <label>DILE_VT_CreateEx<input type="checkbox" id="checkSettingsQUIRK_DILE_VT_CREATE_EX"></label>
+              <label><span data-ru="Другая точка захвата № 2 (webOS 3.4)">Alternative capture point 2 (webOS 3.4)</span><input type="checkbox" id="checkDileAlternativeCapturePoint"></label>
+            </div>
+            <p id="sharedCapturePointNote" data-ru="Точка № 2 и выход скейлера используют один флаг.">Scaler output and alternative point 2 share a flag.</p>
+            <h3 data-ru="Совместимость">Compatibility</h3>
+            <label><span data-ru="Отключить смену SDR/HDR в HyperHDR">Disable SDR/HDR switching in HyperHDR</span><input type="checkbox" id="checkSettingsNoHDR"></label>
+            <label><span data-ru="Не проверять питание ТВ">Disable power state check</span><input type="checkbox" id="checkSettingsNoPowerstate"></label>
+          </div>
+        </div>
+        <div class="tools">
+          <button id="btnSettingsSave" class="primary" data-ru="Сохранить">Save</button>
+          <button id="btnSettingsAdvanced" data-ru="Расширенные">Advanced</button>
+          <button id="btnSettingsReset" data-ru="Сбросить">Reset</button>
+        </div>
+      </section>
+
+      <section id="logs" hidden>
+        <div class="tools">
+          <button id="btnLogSwitchPicCap">PicCap</button>
+          <button id="btnLogSwitchHyperion">hyperion-webos</button>
+        </div>
+        <textarea id="textareaConsoleLog" readonly aria-label="PicCap log"></textarea>
+        <textarea id="textareaHyperionLog" readonly aria-label="hyperion-webos log" hidden></textarea>
+        <p data-ru="После перезагрузки ТВ включите журнал службы заново.">Enable service logging again after each TV reboot.</p>
+        <div class="tools">
+          <button id="btnLogStartStop" data-ru="Включить журнал">Set up logging</button>
+          <button id="btnLogReload" data-ru="Загрузить 200 строк">Load last 200 lines</button>
+        </div>
+      </section>
+
+      <section id="about" class="scroll" hidden>
+        <h3 data-ru="Интерфейс">Appearance</h3>
+        <label><span data-ru="Язык">Language</span><select id="language"><option value="ru">Русский</option><option value="en">English</option></select></label>
+        <label><span data-ru="Тема">Theme</span><select id="theme">
+          <option value="blue" data-ru="Синяя">Blue</option>
+          <option value="dark" data-ru="Графит">Graphite</option>
+          <option value="black" data-ru="Чёрная OLED">OLED black</option>
+        </select></label>
+        <h3>PicCap</h3>
+        <p data-ru="PicCap управляет службой hyperion-webos. Она захватывает изображение на ТВ и передаёт кадры в Hyperion или HyperHDR для подсветки.">PicCap controls hyperion-webos, which sends captured TV frames to Hyperion or HyperHDR for ambient lighting.</p>
+        <p data-ru="Для работы нужен root через Homebrew Channel. Если защита контента блокирует захват, попробуйте внешний источник HDMI.">Root access via Homebrew Channel is required. If protected content blocks capture, try an external HDMI source.</p>
+        <h3 data-ru="Проект и поддержка">Project and support</h3>
+        <a href="https://github.com/vevsvevs/piccap">vevsvevs/piccap</a>
+        <a href="https://github.com/TBSniller/piccap">TBSniller/piccap</a>
+        <a href="https://github.com/webosbrew/hyperion-webos">webosbrew/hyperion-webos</a>
+        <a href="https://discord.gg/9sqAgHVRhP">OpenLG Discord</a>
+        <h3 data-ru="Участники проекта">Contributors</h3>
+        <p class="piccapContributors">PicCap</p>
+        <p class="hyperionwebosContributors">hyperion-webos</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="keys">
+      <kbd>OK</kbd><span data-ru="Выбрать">Select</span>
+      <kbd class="arrows horizontal" aria-label="Left, Right"></kbd><span data-ru="Вкладки">Tabs</span>
+      <kbd class="arrows" aria-label="Up, Down"></kbd><span data-ru="Навигация">Move</span>
+      <kbd>BACK</kbd><span data-ru="Назад">Back</span>
+    </div>
+    <div id="txtInfoState" role="status"></div>
+  </footer>
+
+  <div id="overlay" hidden>
+    <div role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <h2 id="dialogTitle"></h2>
+      <p id="dialogText"></p>
+      <div id="choices" class="scroll"></div>
+    </div>
+  </div>
+</body>
 </html>

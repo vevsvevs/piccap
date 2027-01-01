@@ -5,7 +5,6 @@ module.exports = {
   entry: {
     ui: path.resolve(__dirname, './frontend/js/ui.js'),
     servicecalls: path.resolve(__dirname, './frontend/js/servicecalls.js'),
-    spatialnavigation: path.resolve(__dirname, './frontend/js/spatial-navigation.js'),
   },
   target: ['web', 'es5'],
   mode: 'production',
@@ -32,7 +31,7 @@ module.exports = {
   },
   plugins: [
     new CopyPlugin({
-      patterns: [{ context: 'frontend', from: '**', to: '.' }],
+      patterns: [{ context: 'frontend', from: '**', to: '.', globOptions: { ignore: ['**/js/**'] } }],
     }),
   ],
 };

@@ -54,13 +54,19 @@ luna-send -i -f luna://com.webos.appInstallService/dev/install '{"id":"org.webos
 ```
   
 ## How to use
-### First start  
-Wait a few secounds to let the service elevate root permissions through Homebrew Channel-Service. Check status message in bottom right corner, to see when it's done.
-  
-  
-### Settings 
- - If you use hyperion.ng or HyperHDR loader, you will have to fill `127.0.0.1` as IP address. 
- - Change priority if you have other capture or effect sources for your Hyperion or HyperHDR instance.  
+### First start and controls
+
+Allow a few seconds for the Homebrew Channel to grant root access. The left panel shows capture status, the receiver connection, frame rate and running backends. Resolution and receiver address reflect saved settings.
+
+- Use **Left / Right** to switch tabs and **Up / Down** to move between controls.
+- Press **OK** to activate a row, edit text, or choose from a list. **Back** closes the current list, leaves advanced settings or returns to the service tab. From the service tab, **Back** exits PicCap.
+- The Magic Remote pointer works on buttons, fields and switches. Choose English or Russian and the blue, graphite or OLED black theme in **About**.
+
+### Settings
+
+- Enter the receiver IPv4 address and port. Use `127.0.0.1` for a local Hyperion or HyperHDR loader, or select a local socket.
+- Scroll down for video and UI backends, autostart, VSync and NV12. Choose **Advanced** for capture points and compatibility settings. **Save** applies both pages.
+- **Refresh status** reloads settings from the service. PicCap asks before discarding edits, resetting settings, restarting the service or rebooting the TV.
 
 ### Backends
 We use different libraries to capture TVs content. These are used by hyperion-webos and described [here](https://github.com/webosbrew/hyperion-webos/tree/main#backends).  
@@ -88,7 +94,7 @@ arm-webos-linux-gnueabi_sdk-buildroot/relocate-sdk.sh
 export TOOLCHAIN_FILE=/desired/path/arm-webos-linux-gnueabi_sdk-buildroot/share/buildroot/toolchainfile.cmake
 
 # Clone project and submodules
-git clone --recursive https://github.com/TBSniller/piccap.git
+git clone --recursive https://github.com/vevsvevs/piccap.git
 cd ./piccap
 
 # Install node dependencies
@@ -102,6 +108,19 @@ npm run-script build-backend    # Build hyperion-webos + deps only
 # Package IPK-file for TV installation
 npm run-script package
 ```  
+
+### Test the TV interface
+
+After building the frontend, run these optional checks in Chromium. They use mocked webOS responses and never contact a TV.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node tests/tv-ui.cjs build/piccap-frontend 1920 ru-RU
+node tests/tv-ui.cjs build/piccap-frontend 1280 en-US
+```
+
+The tests cover remote navigation, switching languages and themes, capture commands, confirmation dialogs, logs and settings, including the histogram flag. Check the on-screen keyboard, first-run elevation and real capture on a TV before publishing.
 
 ## Other
 
@@ -125,7 +144,7 @@ You should also check out the other contributors. Some nice enhancements wouldn'
   
 Check out [OpenLGs-Discord](https://discord.gg/9sqAgHVRhP) server, if you have some questions. You will find a very helpful community. <3  
 
-### Screenshots
+### Screenshots of the earlier interface
 ![Main](https://user-images.githubusercontent.com/51515147/192116360-efd6483a-8dc7-4b61-af27-d428f90740a3.jpg)  
 ![Settings](https://user-images.githubusercontent.com/51515147/192116365-1f9a7590-7a88-4bfd-924f-3b8bf9ae47b6.jpg)  
 ![Advanced settings](https://user-images.githubusercontent.com/51515147/192116371-21387541-7c56-4866-b7fd-23246a9a4d2e.jpg)  
